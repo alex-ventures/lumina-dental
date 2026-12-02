@@ -723,6 +723,13 @@ tsParticles.load('particles', {
 // Counters
 // All counters run together, once, when the first one comes into view (so a second row
 // on phones doesn't start counting later, e.g. after the chat is closed).
+function finishCounters() {
+  counterObserver.disconnect();
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    el.textContent = parseFloat(el.dataset.count).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + (el.dataset.suffix || '');
+  });
+}
 const counterObserver = new IntersectionObserver((entries) => {
   if (!entries.some((entry) => entry.isIntersecting)) return;
   counterObserver.disconnect();
@@ -943,11 +950,31 @@ function showTyping() {
 }
 
 function openChat() {
+  // If the number counters haven't played yet, show their final values: animating them later,
+  // behind or after the chat, looks like a glitch.
+  finishCounters();
   chat.panel.classList.add('open');
   chat.teaser.classList.remove('show');
   setTimeout(() => chat.input.focus(), 250);
 }
 function closeChat() { chat.panel.classList.remove('open'); fitChatToKeyboard(); }
+
+// When Lumi asks for a phone number, the field takes digits only (number keyboard on phones);
+// when she asks for an email, phones show the email keyboard. Otherwise it's plain text.
+function setInputMode(lastReply) {
+  const ask = String(lastReply || '');
+  const asksPhone = /\?/.test(ask) && /phone|number to reach/i.test(ask) && !/email/i.test(ask.split('?').slice(-2)[0] || '');
+  const asksEmail = /\?/.test(ask) && /e-?mail/i.test(ask) && !asksPhone;
+  chat.mode = asksPhone ? 'phone' : asksEmail ? 'email' : 'text';
+  chat.input.type = asksPhone ? 'tel' : asksEmail ? 'email' : 'text';
+  chat.input.inputMode = asksPhone ? 'tel' : asksEmail ? 'email' : 'text';
+  chat.input.placeholder = asksPhone ? 'Phone number (digits only)' : asksEmail ? 'Your email address' : 'Type your question...';
+}
+chat.input.addEventListener('input', () => {
+  if (chat.mode !== 'phone') return;
+  const clean = chat.input.value.replace(/[^+\d\s()-]/g, '');
+  if (clean !== chat.input.value) chat.input.value = clean;
+});
 
 // Phones: when the keyboard opens, keep the chat panel exactly in the visible area above it,
 // so nothing jumps or hides behind the keyboard.
@@ -1015,6 +1042,7 @@ async function sendMessage(text) {
   typing.remove();
   addBubble('bot', reply);
   chat.history.push(note ? { role: 'assistant', content: reply, note } : { role: 'assistant', content: reply });
+  setInputMode(reply);
   if (booked) addBubble('system', '✓ Appointment request sent to the clinic');
   saveChat();
   chat.busy = false;
@@ -1029,6 +1057,7 @@ loadChat();
 // Keep history alternating user/assistant (drop a dangling user turn from an interrupted request).
 if (chat.history.length % 2 === 1) chat.history.pop();
 chat.history.forEach((m) => addBubble(m.role === 'user' ? 'user' : 'bot', m.content));
+setInputMode((chat.history[chat.history.length - 1] || {}).content);
 if (chat.history.length) chat.chips.style.display = 'none';
 
 document.getElementById('chatLauncher').addEventListener('click', () => chat.panel.classList.contains('open') ? closeChat() : openChat());
