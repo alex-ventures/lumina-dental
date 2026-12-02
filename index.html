@@ -1006,7 +1006,8 @@ async function sendMessage(text) {
   saveChat();
   chat.busy = false;
   chat.send.disabled = false;
-  chat.input.focus();
+  // Desktop: put the cursor back. Phones: don't reopen a keyboard the visitor closed (it makes the panel jump).
+  if (window.innerWidth > 768) chat.input.focus();
 }
 
 // The backend expects history to start with a user turn, so the greeting is display-only.
@@ -1022,6 +1023,8 @@ document.getElementById('chatClose').addEventListener('click', closeChat);
 document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', openChat));
 chat.chips.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => sendMessage(c.textContent)));
 chat.form.addEventListener('submit', (e) => { e.preventDefault(); sendMessage(chat.input.value); });
+// Tapping the send button must not take focus from the text field, or the phone keyboard closes and the panel jumps.
+['mousedown', 'pointerdown'].forEach((type) => chat.send.addEventListener(type, (e) => e.preventDefault()));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
 
 chat.teaser.addEventListener('click', (e) => { if (e.target.id !== 'teaserClose') openChat(); });
