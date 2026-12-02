@@ -586,7 +586,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
         <div><label>3. Time</label><div class="slot-row" id="slotRow"><p class="slot-hint">Choose a treatment to see free days and times.</p></div></div>
         <div class="form-2col">
           <div><label for="f-name">Full Name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-          <div><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567" required></div>
         </div>
         <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
         <div><label for="f-msg" class="label-small">Anything we should know? (optional)</label><textarea id="f-msg" name="notes" rows="2" class="small"></textarea></div>
@@ -831,6 +831,12 @@ async function selectDay(iso) {
     : '<p class="slot-hint">That day is fully booked.</p>';
 }
 
+// Phone: only digits, spaces, + - ( ) and at least 7 digits.
+function isPhone(v) { return /^[+\d\s()-]+$/.test(v.trim()) && v.replace(/\D/g, '').length >= 7; }
+document.getElementById('f-phone').addEventListener('input', (e) => {
+  const clean = e.target.value.replace(/[^+\d\s()-]/g, '');
+  if (clean !== e.target.value) e.target.value = clean;
+});
 book.treat.addEventListener('change', loadDays);
 book.days.addEventListener('click', (e) => { const b = e.target.closest('.day-btn'); if (b && !b.disabled) selectDay(b.dataset.day); });
 book.slots.addEventListener('click', (e) => {
@@ -850,7 +856,7 @@ book.form.addEventListener('submit', async (e) => {
   if (!book.treat.value) missing.push('a treatment');
   if (!book.day || !book.time) missing.push('a day and time');
   if (!String(data.get('name')).trim()) missing.push('your name');
-  if (!String(data.get('phone')).trim()) missing.push('your phone');
+  if (!isPhone(String(data.get('phone')))) missing.push('a valid phone number');
   if (!/^\S+@\S+\.\S+$/.test(String(data.get('email')).trim())) missing.push('a valid email');
   if (missing.length) {
     book.error.textContent = 'Please add ' + missing.join(', ') + '.';
