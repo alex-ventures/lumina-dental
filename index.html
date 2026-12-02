@@ -289,7 +289,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .chip { font-size: 13px; font-weight: 700; color: var(--accent-deep); border: 1px solid rgba(var(--accent-rgb),.45); background: var(--white); padding: 6px 12px; border-radius: 100px; transition: background .2s; }
 .chip:hover { background: rgba(var(--accent-rgb),.1); }
 .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #E3E8EE; background: var(--white); }
-.chat-form input { flex: 1; border: 1px solid #D5DBE3; border-radius: 100px; padding: 10px 16px; font: inherit; font-size: 15px; }
+.chat-form input { flex: 1; min-width: 0; border: 1px solid #D5DBE3; border-radius: 100px; padding: 10px 16px; font: inherit; font-size: 16px; } /* 16px or more: iPhone doesn't zoom in on tap */
 .chat-form input:focus { outline: none; border-color: var(--accent-deep); }
 .chat-form button { width: 42px; height: 42px; border-radius: 50%; background: var(--accent-deep); color: var(--white); }
 .chat-form button:disabled { opacity: .5; cursor: default; }
@@ -335,7 +335,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   .contact-grid { grid-template-columns: 1fr; gap: 40px; }
   .form-2col { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
-  .chat-panel { right: 8px; left: 8px; width: auto; bottom: 88px; height: calc(100vh - 110px); }
+  .chat-panel { right: 8px; left: 8px; width: auto; bottom: 88px; height: calc(100vh - 110px); height: calc(100dvh - 110px); transition: opacity .3s ease, transform .3s ease; }
   .chat-teaser { right: 88px; max-width: 200px; }
 }
 @media (max-width: 480px) {
@@ -939,7 +939,31 @@ function openChat() {
   chat.teaser.classList.remove('show');
   setTimeout(() => chat.input.focus(), 250);
 }
-function closeChat() { chat.panel.classList.remove('open'); }
+function closeChat() { chat.panel.classList.remove('open'); fitChatToKeyboard(); }
+
+// Phones: when the keyboard opens, keep the chat panel exactly in the visible area above it,
+// so nothing jumps or hides behind the keyboard.
+function fitChatToKeyboard() {
+  const vv = window.visualViewport;
+  const p = chat.panel.style;
+  if (!vv || window.innerWidth > 768 || !chat.panel.classList.contains('open')) {
+    p.top = p.bottom = p.height = '';
+    return;
+  }
+  const keyboardOpen = window.innerHeight - vv.height > 120;
+  if (keyboardOpen) {
+    p.top = (vv.offsetTop + 8) + 'px';
+    p.height = (vv.height - 16) + 'px';
+    p.bottom = 'auto';
+    chat.msgs.scrollTop = chat.msgs.scrollHeight;
+  } else {
+    p.top = p.bottom = p.height = '';
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitChatToKeyboard);
+  window.visualViewport.addEventListener('scroll', fitChatToKeyboard);
+}
 
 async function sendMessage(text) {
   text = text.trim();
