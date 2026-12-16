@@ -9,8 +9,9 @@
 <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="fonts.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Nunito:wght@400;600;700&display=swap');
+
 
 :root {
   --accent: #2EC4B6;
@@ -344,6 +345,16 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Perceived speed: skeleton while free times load, instant press feedback on every button */
+.sk-row{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.sk-row i{display:block;height:44px;flex:1 1 72px;max-width:110px;border-radius:12px;background:linear-gradient(90deg,rgba(128,128,128,.14) 0,rgba(128,128,128,.28) 40%,rgba(128,128,128,.14) 80%);background-size:300% 100%;animation:skw 1.2s ease-in-out infinite}
+@keyframes skw{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sk-row i{animation:none}}
+button,a[class*=btn],a.cta,.chip,[role=button]{transition-property:scale,transform,background-color,color,box-shadow,opacity;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),a[class*=btn]:active,a.cta:active,.chip:active,[role=button]:active{scale:.96;transition-duration:.06s}
+/* iPhone zooms into fields under 16px */
+input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -805,7 +816,7 @@ async function loadDays() {
     return;
   }
   const req = ++book.request;
-  book.days.innerHTML = '<p class="slot-hint">Checking the calendar...</p>';
+  book.days.innerHTML = '<div class="sk-row" aria-busy="true" aria-label="Loading free times"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   book.slots.innerHTML = '';
   try {
     const days = await fetchDays(book.treat.value);
