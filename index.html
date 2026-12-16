@@ -358,6 +358,11 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px!impo
 </style>
 </head>
 <body>
+<style>/* Perceived speed: photos blur in instead of popping in */
+img.bi{opacity:0;filter:blur(14px)}img.bi-on{transition:opacity .5s ease,filter .6s ease}
+@media (prefers-reduced-motion:reduce){img.bi{filter:none}}</style>
+<script>(()=>{const go=i=>{if(i.dataset.bi||i.complete&&i.naturalWidth)return;i.dataset.bi=1;i.classList.add('bi','bi-on');const done=()=>{i.classList.remove('bi');setTimeout(()=>i.classList.remove('bi-on'),700)};i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});setTimeout(done,8000)};const scan=r=>{if(r.tagName==='IMG')go(r);r.querySelectorAll&&r.querySelectorAll('img').forEach(go)};scan(document.documentElement);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>n.nodeType===1&&scan(n)))).observe(document.documentElement,{childList:true,subtree:true})})();</script>
+
 
 <div id="scroll-progress"></div>
 
