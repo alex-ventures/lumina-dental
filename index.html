@@ -171,11 +171,11 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .btn-ghost::before { background: var(--white); }
 .btn-ghost:hover { color: var(--ink); }
 
-#scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: var(--accent); z-index: 1100; }
+#scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 0; background: var(--accent); z-index: 1100; }
 
 /* Nav */
 .nav { position: fixed; top: 0; left: 0; right: 0; height: 80px; z-index: 1000; display: flex; align-items: center; transition: all .3s ease; }
-.nav.scrolled { height: 64px; background: rgba(10,22,40,.92); backdrop-filter: blur(12px); box-shadow: 0 2px 24px rgba(0,0,0,.18); }
+.nav.scrolled { height: 64px; background: rgba(10,22,40,.97); box-shadow: 0 2px 24px rgba(0,0,0,.18); }
 .nav .container { display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 22px; color: var(--white); }
 .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: dotPulse 3s ease-in-out infinite; }
@@ -215,8 +215,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .hero-photo { height: 540px; border-radius: 0 24px 24px 0; clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%); background: linear-gradient(135deg, var(--dark-1), var(--accent)); overflow: hidden; }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
 .hero-cert-badge { position: absolute; top: 24px; right: -12px; background: rgba(0,0,0,.78); border: 1px solid var(--accent); color: var(--white); font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 100px; animation: badgePulse 3s ease-in-out infinite; }
-@keyframes badgePulse { 0%,100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.4) } 50% { box-shadow: 0 0 0 8px rgba(var(--accent-rgb),0) } }
-.hero-stat-card { position: absolute; bottom: 32px; left: -8px; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 8px; }
+@keyframes badgePulse { 0%,100% { transform: none } 50% { transform: scale(1.04) } }
+.hero-stat-card { position: absolute; bottom: 32px; left: -8px; background: rgba(10,16,28,.82); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 8px; }
 .hero-stat-card strong { display: block; font-family: var(--display); font-size: 28px; line-height: 1.1; }
 .hero-stat-card span { font-size: 12px; color: rgba(255,255,255,.7); text-transform: uppercase; letter-spacing: .1em; }
 
@@ -239,7 +239,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .services { background: linear-gradient(135deg, var(--dark-1), #0D1B2A); color: var(--white); padding: 100px 0; position: relative; }
 .services .sub { color: rgba(255,255,255,.65); margin-top: 16px; }
 .services-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 24px; margin-top: 56px; }
-.service-card { position: relative; background: rgba(255,255,255,.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 32px; overflow: hidden; transition: transform .35s ease, box-shadow .35s ease; }
+.service-card { position: relative; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 32px; overflow: hidden; transition: transform .35s ease, box-shadow .35s ease; }
 .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,.3); }
 .service-card::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width .35s ease; }
 .service-card:hover::after { width: 100%; }
@@ -474,6 +474,7 @@ button:active:not(:disabled),a[class*=btn]:active,a.cta:active,.chip:active,[rol
 /* iPhone zooms into fields under 16px */
 input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px!important}
 
+.rest, .rest *, .rest::before { animation-play-state: paused !important; }
 .msg.user { white-space: pre-line; }
 /* fast start: everything on the first screen is drawn by CSS, nothing waits for a script */
 .ic { height: 1em; width: auto; fill: currentColor; vertical-align: -.125em; }
@@ -490,7 +491,7 @@ input:not([type=radio]):not([type=checkbox]),select,textarea{font-size:16px!impo
 </head>
 <body>
 <style>/* Perceived speed: photos blur in instead of popping in */
-img.bi{opacity:0;filter:blur(14px)}img.bi-on{transition:opacity .5s ease,filter .6s ease}
+img.bi{opacity:0}img.bi-on{transition:opacity .5s ease}
 @media (prefers-reduced-motion:reduce){img.bi{filter:none}}</style>
 <script>(()=>{const go=i=>{if(i.dataset.bi||i.complete&&i.naturalWidth)return;i.dataset.bi=1;i.classList.add('bi','bi-on');const done=()=>{i.classList.remove('bi');setTimeout(()=>i.classList.remove('bi-on'),700)};i.addEventListener('load',done,{once:true});i.addEventListener('error',done,{once:true});setTimeout(done,8000)};const scan=r=>{if(r.tagName==='IMG')go(r);r.querySelectorAll&&r.querySelectorAll('img').forEach(go)};scan(document.documentElement);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>n.nodeType===1&&scan(n)))).observe(document.documentElement,{childList:true,subtree:true})})();</script>
 
@@ -822,12 +823,18 @@ document.querySelectorAll('[data-aos]').forEach((el) => { el.style.setProperty('
 // Nav + progress bar
 const nav = document.getElementById('nav');
 const progress = document.getElementById('scroll-progress');
+let pageMax = 1, navOn = null;
 function onScroll() {
-  nav.classList.toggle('scrolled', window.scrollY > 80);
-  const max = document.body.scrollHeight - innerHeight;
-  progress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+  const y = window.scrollY, on = y > 80;
+  if (on !== navOn) { navOn = on; nav.classList.toggle('scrolled', on); }
+  progress.style.transform = 'scaleX(' + Math.min(1, y / pageMax).toFixed(4) + ')';
 }
 window.addEventListener('scroll', onScroll, { passive: true });
+// the page height is measured only when it changes, never while scrolling
+new ResizeObserver(() => { pageMax = Math.max(1, document.documentElement.scrollHeight - innerHeight); onScroll(); }).observe(document.body);
+// moving decorations rest while they are off the screen
+const rest = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('rest', !e.isIntersecting)));
+document.querySelectorAll('#hero, .marquee, .rating-badge').forEach((el) => rest.observe(el));
 onScroll();
 
 // Mobile menu
@@ -857,7 +864,8 @@ const counterObserver = new IntersectionObserver((entries) => {
     const t0 = performance.now();
     const step = (now) => {
       const k = Math.min(1, (now - t0) / 1600); state.v = target * (k === 1 ? 1 : 1 - Math.pow(2, -10 * k));
-      el.textContent = state.v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      const txt = state.v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      if (txt !== el.textContent) el.textContent = txt;
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -865,13 +873,16 @@ const counterObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.5 });
 document.querySelectorAll('[data-count]').forEach((el) => counterObserver.observe(el));
 
-// Tilt + testimonials: their code is loaded only when the visitor gets close to them
+// Tilt + testimonials: their code is loaded in a quiet moment after the page is up
 const load = (src) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-const near = (sel, run) => { const el = document.querySelector(sel); if (!el) return; const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); run(); } }, { rootMargin: '900px' }); o.observe(el); };
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2500 }) : (f) => setTimeout(f, 300);
+const ready = new Promise((ok) => (document.readyState === 'complete' ? ok() : window.addEventListener('load', ok)));
+const near = (sel, run) => { if (document.querySelector(sel)) ready.then(() => idle(run)); };
+ready.then(() => idle(() => document.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.decoding = 'async'; im.loading = 'eager'; })));
 if (window.matchMedia('(hover: hover)').matches) near('.services-grid', () => load('vendor/tilt.js').then(() => VanillaTilt.init(document.querySelectorAll('.service-card'), { max: 6, speed: 400, glare: true, 'max-glare': 0.15, perspective: 800 })).catch(() => {}));
 near('.testimonials-swiper', () => load('vendor/swiper.js').then(() => {
 new Swiper('.testimonials-swiper', {
-  loop: true, spaceBetween: 24, grabCursor: true, centeredSlides: true,
+  loop: true, spaceBetween: 24, watchSlidesProgress: false, grabCursor: true, centeredSlides: true,
   autoplay: { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true },
   breakpoints: {
     0: { slidesPerView: 1.15, centeredSlides: true },
